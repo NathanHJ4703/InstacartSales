@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Sales Dashboard</title>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>Sales by Category</h1>
+
+  <!-- show table first -->
+  <table border="1" cellpadding="5">
+    <tr>
+      <th>Category</th>
+      <th>Total Sales</th>
+    </tr>
+    {% for row in data_bar %}
+    <tr>
+      <td>{{ row.category }}</td>
+      <td>{{ row.total_sales }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>Chart</h2>
+  <canvas id="salesChart" width="400" height="200"></canvas>
+
+  <script>
+    // pass Python → JS
+    const labels = {{ data_bar | map(attribute='category') | list | tojson }};
+    const values = {{ data_bar | map(attribute='total_sales') | list | tojson }};
+
+    const ctx = document.getElementById('salesChart');
+    new Chart(ctx, {
+      type: 'bar',
+      data_bar: {
+        labels: labels,
+        datasets: [{
+          label: 'Total Sales',
+          data_bar: values
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
